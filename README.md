@@ -1,4 +1,4 @@
-![Frisco](brand/frisco.png)
+# <img src="app/app_icon.svg" width="88" height="88" align="middle" alt=""> Frisco
 
 **Look at something. Say what you want to change. Keep going.**
 
