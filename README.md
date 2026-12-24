@@ -2,6 +2,8 @@
 
 **Look at something. Say what you want to change. Keep going.**
 
+https://github.com/user-attachments/assets/8ab43d4d-21a4-450b-a566-4cc86f2ba211
+
 Pointing at a button and saying “make this one orange” should be enough. You already know which button you mean. Your computer has the page, the button, and the moment you said *this*. Why spend another sentence describing it?
 
 Frisco is a Mac workspace for building things with your eyes and voice. Three small cameras on a printable frame connect the object in your hand to the work on your screen. A single conversation follows you across documents, websites, spreadsheets and 3D models.
