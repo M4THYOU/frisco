@@ -28,6 +28,21 @@ open app/build/Frisco.app
 
 Allow camera and microphone access when you use those features. Follow the [hardware guide](hardware/README.md) to assign the cameras before calibration. Enter your own provider keys in Settings. Use a model available on your account. Review [what gets sent](PRIVACY.md) first.
 
+## Connect the agent
+
+Open **… → Settings → Provider keys** and add a key for your preferred chat provider. Press **⌘⇧M** to select a model. If you're setting up Frisco with a coding agent, enter keys yourself. The offline check makes no provider requests.
+
+These are the model IDs requested by the current code. Access depends on your provider account.
+
+| Feature | Key | Model |
+| --- | --- | --- |
+| [Chat and Canvas](app/model_router.gd) | Gemini, OpenAI or Anthropic | `gemini-4-neon`, `gpt-5.4` or `claude-sonnet-4-6` |
+| [Live dictation](app/dictation.gd) | Gemini | `gemini-transcribe-live-1` |
+| [Web search and Gemini file analysis](app/gemini.gd) | Gemini | `gemini-3.5-flash-lite` |
+| [Optional Astra scans](scanning/astra_scan.py) | OpenAI | `gpt-6.3-astra` |
+
+If a provider rejects a model, check the model ID and account access before rebuilding. For chat, switch to another configured provider. For scanning, leave **Use local 3D scans** selected. Changing chat providers leaves the dictation and search routes unchanged.
+
 ## Choose a pupil detector
 
 With no pack installed, Frisco uses the built-in contrast detector. On a fresh Mac, choose `./setup build` and optionally `./setup scans` to skip the MEYELens download entirely. The default full setup installs a compiled model in `Detectors/Pupil.mlmodelc`. You can override the selection per launch without changing the installation. Quit Frisco first.
