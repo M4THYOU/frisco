@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trail notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f1;color:#193b38;font:16px/1.55 system-ui}
+main{max-width:800px;margin:auto;padding:32px clamp(24px,6vw,64px) 90px}
+header,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:16px;font-weight:650}
+small,footer{font:12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+header small{color:#54756b}
+svg{width:100%;display:block;border-radius:12px}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;line-height:1.05}
+h1{font-size:clamp(38px,7vw,62px);margin:28px 0 16px}
+h2{font-size:32px;margin:0}
+p{color:#465d58;max-width:56ch}
+button, input,textarea{font:inherit}
+button,a{cursor:pointer}
+button{padding:0 20px;height:42px;border:none;border-radius:22px;background:#24534b;color:white;font-size:14px;font-weight:600}
+button:hover{background:#143b35}
+button[aria-pressed=true]{background:#ac512a}
+a{color:inherit;text-underline-offset:4px}
+.tools{justify-content:flex-start;gap:24px;margin:24px 0 36px}
+footer{border-block:1px solid #c6cfc7;padding:16px 0}
+section{margin-top:42px}
+label{display:block;margin:14px 0 6px}
+textarea{width:100%;padding:14px;border:1px solid #aebfb2;border-radius:12px}
+@media(max-width:510px){header small{letter-spacing:0}footer{font-size:10px}}
+</style>
+<main>
+<header>Trail notes <small>Local example · 01</small></header>
+<svg data-cs-id="landscape" viewBox="0 0 720 262" role="img" aria-label="Layered green ridges below a copper sun">
+<rect width="720" height="262" fill="#eae4cf"/>
+<circle cx="490" cy="91" r="52" fill="#dd804a"/>
+<path d="M0 150 Q90 180 230 118 T470 135 T720 90 V262H0" fill="#acbda3"/>
+<path d="M0 68 Q60 81 198 151 T465 167 T720 93 V262H0" fill="#759984"/>
+<path d="M0 220 Q150 258 394 159 T720 146 V262H0" fill="#3d7163"/>
+<path d="M0 147 Q145 140 363 207 T720 187 V262H0" fill="#235348"/>
+<path d="M0 166 Q120 162 200 212 T390 262 M0 177 Q120 171 189 218 T333 262 M0 189 Q120 182 178 226 T280 262" fill="none" stroke="#679785"/>
+</svg>
+<h1 data-copy="title">The ridge at dusk</h1>
+<p data-copy="intro">Follow the creek through the redwoods and turn uphill at the footbridge. The last stretch opens onto the coast just as the shadows reach the water.</p>
+<div class="tools"><button id="save" aria-pressed="false"><span data-copy="save">Save trail</span></button><a href="#journal" data-copy="note-link">Write a note</a></div>
+<footer><span data-copy="distance">4.6 mi loop</span><span data-copy="ascent">820 ft ascent</span><span data-copy="duration">2–3 hours</span></footer>
+<section><h2 data-copy="before-title">Before you go</h2>
+<p data-copy="before-body">Pack a light for the return walk. Fog can settle on the ridge long before sunset, and the path is uneven below the tree line.</p></section>
+<section><h2 data-copy="overlook-title">At the overlook</h2>
+<p data-copy="overlook-body">Look west for a narrow band of islands. On a clear evening, you can see the lighthouse blink twice before the headland slips into shadow.</p></section>
+<section id="journal"><h2 data-copy="journal-title">Trail journal</h2>
+<label for="notes" data-copy="journal-label">Observations</label><textarea id="notes" rows="5" placeholder="What did you notice?"></textarea>
+<p data-copy="journal-help">Journal observations reset on reload.</p>
+<a href="#top" data-copy="top-link">Back to top ↑</a></section>
+</main>
+<script>
+const saveLabel = save.firstChild.textContent
+save.onclick = () => {
+  const on = save.ariaPressed !== 'true'
+  save.ariaPressed = String(on)
+  save.firstChild.textContent = on ? 'Trail saved' : save.firstChild.dataset.label || saveLabel
+}
+</script>

@@ -1,0 +1,93 @@
+#reader.pdf-reader {
+  background:var(--rail);
+  overflow-anchor:none;
+  scrollbar-gutter:stable;
+}
+.pdf-stack { position:relative; margin:auto }
+.pdf-sheet {
+  position:absolute;
+  overflow:clip;
+  background:white;
+  color:#34332e;
+  box-shadow:0 0 0 1px var(--line),0 2px 6px #00000009;
+  contain:layout paint;
+}
+.pdf-sheet canvas { display:block; width:100%; height:100%; pointer-events:none }
+.pdf-sheet::before {
+  content:attr(data-loading);
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  color:#7a766e;
+  pointer-events:none;
+}
+.pdf-tools { display:contents }
+.pdf-tools input {
+  width:4.4ch;
+  min-width:38px;
+  padding:3px 4px;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+}
+.pdf-tools .pdf-total {
+  margin:0 2px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.pdf-tools button {
+  width:28px;
+  height:28px;
+  padding:0;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  flex:none;
+}
+.pdf-tools button svg { width:16px; height:16px }
+.pdf-tools .pdf-scale { width:58px; font-variant-numeric:tabular-nums; font-size:12px }
+.pdf-tools .pdf-divider { height:16px; width:1px; background:var(--line); margin:0 5px }
+.pdf-password { margin:0 8px 0 0; max-width:60% }
+@media(max-width:600px) {
+  .pdf-tools .pdf-divider { margin:0 1px }
+  .pdf-tools .pdf-scale { width:48px }
+  .pdf-tools button { width:25px }
+}
+
+/* The painted canvas retains the PDF fonts. PDF.js supplies positioned,
+   transparent, selectable spans, grouped into Frisco gaze regions. */
+.pdf-text {
+  position:absolute;
+  inset:0;
+  color-scheme:only light;
+  transform-origin:0 0;
+  overflow:clip;
+  line-height:1;
+  text-align:initial;
+  text-size-adjust:none;
+  letter-spacing:normal;
+  word-spacing:normal;
+  forced-color-adjust:none;
+  --scale-round-x:0.01px;
+  --scale-round-y:0.01px;
+  --min-font-size:1;
+}
+.pdf-text.ready[data-main-rotation="90"] { transform:rotate(90deg) translateY(-100%) }
+.pdf-text.ready[data-main-rotation="180"] { transform:rotate(180deg) translate(-100%,-100%) }
+.pdf-text.ready[data-main-rotation="270"] { transform:rotate(270deg) translateX(-100%) }
+.pdf-line, .pdf-text span {
+  position:absolute;
+  user-select:text;
+  cursor:text;
+  white-space:pre;
+  color:transparent;
+  transform-origin:0 0;
+}
+.pdf-text br { display:none }
+.pdf-line br { display:inline; position:absolute; left:100%; font-size:1px; pointer-events:none }
+.pdf-text span {
+  font-size:calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height));
+  transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1 / var(--min-font-size)));
+}
+.pdf-line ::selection, .pdf-line::selection { color:transparent; background:#d178354d }

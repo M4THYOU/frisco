@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+.build/
+node_modules/
+__pycache__/
+app/.godot/
+app/bin/
+app/build/
+*.import

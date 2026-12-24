@@ -1,0 +1,10 @@
+{
+  "name": "frisco-preview",
+  "private": true,
+  "version": "1.0.0",
+  "main": "main.js",
+  "dependencies": {
+    "acorn": "8.19.0",
+    "acorn-jsx": "5.3.2"
+  }
+}

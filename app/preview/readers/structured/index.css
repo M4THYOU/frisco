@@ -1,0 +1,86 @@
+/* Native, passive browser selection on the same surface as semantic targets. */
+.st-tools { display:flex; align-items:center; gap:4px }
+.st-tools input { width:clamp(92px,17vw,180px); margin-left:3px }
+.st-tools span { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums }
+.st-warning { color:var(--accent); margin:0; padding:12px 20px 0 }
+.st-tree,.st-source {
+  --code: ui-monospace,'SF Mono',Menlo,monospace;
+  padding:20px clamp(12px,3vw,48px) 60px;
+  min-width:100%;
+  font-size:14px;
+  line-height:1.65;
+}
+.st-tree { max-width:1320px; min-width:auto; margin-inline:auto }
+.st-field {
+  padding:5px 5px 5px 21px;
+  overflow-wrap:anywhere;
+  border-radius:5px;
+  display:grid;
+  grid-template-columns:minmax(106px,30%) minmax(0,1fr);
+  gap:16px;
+  min-width:260px;
+}
+.st-children { margin-left:8px; padding-left:14px; border-left:1px solid var(--line) }
+.st-children > button { color:var(--accent); margin:8px 10px }
+summary.st-field { position:relative; cursor:pointer; list-style:none }
+summary.st-field:hover { background:var(--rail) }
+summary.st-field::before {
+  content:""; position:absolute; top:13px; left:5px; width:6px; height:6px;
+  border-top:1.5px solid var(--muted); border-right:1.5px solid var(--muted);
+  transform:rotate(45deg);
+}
+details[open] > summary.st-field::before { transform:rotate(135deg); top:12px }
+.st-name { font-weight:530; color:var(--ink) }
+.st-value { white-space:pre-wrap; font-family:var(--code); font-size:13px; padding-top:1px }
+.st-value:is(.array,.object) { font-family:inherit; color:var(--muted) }
+.st-value:is(.number,.boolean,.null) { color:var(--accent) }
+.st-source { font:14px/1.75 var(--code); width:max-content }
+.st-source.st-wrap { width:100% }
+.st-source .st-line { display:flex; white-space:pre; min-height:1.75em; tab-size:4 }
+.st-line::before {
+  display:block; content:attr(data-line); color:var(--muted);
+  flex:none; width:8ch; padding-right:18px; text-align:right; user-select:none;
+  font-size:12px; line-height:calc(1.75 * 14px); opacity:.75;
+}
+.st-wrap .st-line { white-space:pre-wrap; overflow-wrap:anywhere }
+.st-line mark { color:inherit; background:color-mix(in srgb,var(--accent) 30%,transparent) }
+
+.st-document {
+  width:min(840px,100%); margin:auto;
+  padding:clamp(20px,5.5vw,68px) clamp(20px,4vw,52px) 120px;
+  font-size:16px; line-height:1.64; overflow-wrap:anywhere;
+}
+.st-document > :first-child { margin-top:0 }
+.st-document :is(h1,h2,h3,h4,h5,h6) {
+  font-weight:625; letter-spacing:-.018em;
+  margin:1.6em 0 .4em;
+  line-height:1.25;
+}
+.st-document h1 { font-size:clamp(28px,3.5vw,34px) }
+.st-document h2 { font-size:23px }
+.st-document h3 { font-size:19px }
+.st-document :is(h4,h5,h6) { font-size:16px }
+.st-document p { margin:.6em 0 1em }
+.st-document li { margin:.28em 0 }
+.st-document :is(ul,ol) { padding-left:1.65em }
+.st-document :is(pre,code,kbd) { font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:.9em }
+.st-document :is(code,kbd) { background:var(--rail); border-radius:4px; padding:2px 4px }
+.st-document pre { padding:16px; white-space:pre-wrap; background:var(--rail); border-radius:7px }
+.st-document pre code { padding:0; font-size:inherit }
+.st-document blockquote { margin:18px 0; padding-left:18px; color:var(--muted); border-left:2px solid var(--accent) }
+.st-document hr { border:none; height:1px; background:var(--line); margin:24px 0 }
+.st-document .st-link { color:var(--accent) }
+.st-document .st-alt { font-style:italic; color:var(--muted) }
+.st-document .st-table { overflow-x:auto; margin:18px 0 28px }
+.st-table table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums }
+.st-table :is(td,th) { min-width:7em; max-width:32em; padding:9px 13px; text-align:left; overflow-wrap:normal; border:1px solid var(--line); vertical-align:top }
+.st-table th { background:var(--rail); font-weight:600 }
+.st-table .st-right { text-align:right }
+.st-table .st-center { text-align:center }
+.st-table caption { text-align:left; margin-bottom:8px; font-weight:600 }
+.st-table p { margin:0 }
+@media (max-width:600px) {
+  .st-tree,.st-source { font-size:13px }
+  .st-children { margin-left:3px; padding-left:8px }
+  .st-field { grid-template-columns:minmax(86px,32%) minmax(0,1fr); gap:10px; min-width:212px }
+}

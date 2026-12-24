@@ -1,0 +1,66 @@
+/* Low specificity so authored rules and later Canvas edits take priority. */
+:where(body:has(.frisco-carbon)) { margin: 0 }
+:where(.frisco-carbon) {
+  color: var(--textPrimary);
+  background: var(--background);
+  font: 400 16px/1.5 "IBM Plex Sans", sans-serif;
+  container-type: inline-size;
+}
+:where(.frisco-carbon, .frisco-carbon *) { box-sizing: border-box }
+:where(.frisco-carbon .cs-hero) {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 9fr);
+  min-height: min(84svh, 58cqw);
+}
+:where(.frisco-carbon .cs-copy) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3svh, 40px);
+  padding: clamp(24px, 3.125cqw, 80px);
+}
+:where(.frisco-carbon .cs-copy > *) { margin: 0 }
+:where(.frisco-carbon .cs-copy h1) {
+  font: 300 clamp(44px, 7.5cqw, 144px)/1.02 "IBM Plex Sans", sans-serif;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+:where(.frisco-carbon .cs-copy p) { font-size: clamp(17px, 1.5cqw, 24px); line-height: 1.4; max-width: 40ch }
+:where(.frisco-carbon .cs-plate) {
+  margin: 0;
+  background: var(--backgroundBrand);
+  color: var(--textOnColor);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 4%;
+  gap: 16px;
+}
+:where(.frisco-carbon .cs-plate > :is(svg, img)) {
+  display: block;
+  width: 100%;
+  height: min(60svh, 46cqw);
+  object-fit: contain;
+}
+:where(.frisco-carbon .cs-actions) { display: flex; gap: 16px }
+:where(.frisco-carbon .cs-actions > :is(a, button)) {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 64px;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  text-decoration: none;
+  font: 400 16px/1.35 "IBM Plex Sans", sans-serif;
+  background: var(--backgroundInverse);
+  color: var(--textOnColor);
+  cursor: pointer;
+}
+:where(.frisco-carbon .cs-actions > :hover) { background: var(--backgroundInverseHover) }
+:where(.frisco-carbon .cs-actions > :focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
+@container (max-width: 760px) {
+  :where(.frisco-carbon .cs-hero) { grid-template-columns: minmax(0, 1fr) }
+  :where(.frisco-carbon .cs-plate > :is(svg, img)) { height: min(40svh, 68cqw) }
+  :where(.frisco-carbon .cs-actions > :is(a, button)) { padding: 12px; font-size: 14px }
+}

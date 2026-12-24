@@ -1,0 +1,13 @@
+/* Color subset from @carbon/themes 11.88.0, converted to CSS. Copyright IBM Corp. 2018, 2025. Apache-2.0, see themes-LICENSE.txt */
+.frisco-carbon{
+ --background:#ffffff;
+ --backgroundBrand:#0f62fe;
+ --backgroundInverse:#393939;
+ --backgroundInverseHover:#474747;
+ --borderSubtle01:#c6c6c6;
+ --focus:#0f62fe;
+ --layer01:#f4f4f4;
+ --textOnColor:#ffffff;
+ --textPrimary:#161616;
+ --textSecondary:#525252;
+}

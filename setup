@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+case "${1:-all}" in
+  all|build|pupil|scans) ;;
+  -h|--help)
+    echo "Usage: ./setup [all|build|pupil|scans]"
+    echo "all (default) builds Frisco and installs both local model packs."
+    echo "build compiles the app alone. pupil and scans prepare just that model pack."
+    exit 0 ;;
+  *) echo "Usage: ./setup [all|build|pupil|scans]" >&2; exit 2 ;;
+esac
+if [[ "$(uname -sm)" != "Darwin arm64" ]]; then
+  echo "Frisco needs an Apple silicon Mac. Use a native Terminal session." >&2
+  exit 1
+fi
+if ! xcrun --find swiftc >/dev/null 2>&1 || ! xcrun --find coremlcompiler >/dev/null 2>&1; then
+  echo "Install Xcode, open it once and select it under Settings → Locations → Command Line Tools." >&2
+  exit 1
+fi
+source scripts/tools.sh
+echo "Preparing build tools in .build/"
+mode="${1:-all}"
+tools "$mode"
+if [[ $mode == all || $mode == build ]]; then
+  echo "Installing the preview parser"
+  (cd app/preview && npm ci --cache "$FRISCO_CACHE/npm" --no-audit --no-fund --ignore-scripts)
+  echo "Building the native app and Chromium helper. Log: .build/native.log"
+  if ! bash app/native/build.sh > "$FRISCO_CACHE/native.log" 2>&1; then
+    tail -40 "$FRISCO_CACHE/native.log" >&2
+    echo "Build failed. See .build/native.log" >&2
+    exit 1
+  fi
+  echo "Built app/build/Frisco.app"
+fi
+if [[ $mode == pupil || $mode == all ]]; then
+  echo "Preparing the local pupil model. Conversion log: .build/pupil.log"
+  if [[ $mode == pupil || ! -f "$HOME/Library/Application Support/Frisco/Detectors/Pupil.mlmodelc/coremldata.bin" ]]; then
+    bash scripts/pupil.sh > "$FRISCO_CACHE/pupil.log" 2>&1 || {
+      tail -15 "$FRISCO_CACHE/pupil.log" >&2
+      echo "Check .build/pupil.log, then retry with ./setup pupil" >&2
+      exit 1
+    }
+  fi
+fi
+if [[ $mode == scans || $mode == all ]]; then
+  echo "Installing the local geometry pack"
+  uv run --python 3.12 scanning/install_look.py "$FRISCO_CACHE/geometry" --fetch
+fi
+if [[ $mode == all || $mode == build ]]; then
+  echo "Checking the packaged workspace"
+  ./scripts/check
+  echo "Ready. Launch with: open app/build/Frisco.app"
+else
+  echo "Installed $mode. Reopen Frisco to use it."
+fi

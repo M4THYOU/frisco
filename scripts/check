@@ -1,0 +1,37 @@
+#!/bin/bash
+# Offline startup with a disposable workspace and no credentials.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+app="$PWD/app/build/Frisco.app"
+helper="$app/Contents/Helpers/Frisco Preview.app/Contents"
+support="$HOME/Library/Application Support/Frisco"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for file in "$app/Contents/MacOS/Frisco" "$helper/MacOS/Electron" "$helper/MacOS/node" \
+  "$app/Contents/Frameworks/libglasses.dylib" "$app/Contents/Resources/Look/live_look.py" \
+  "$helper/Resources/app/readers/pdf/pdf-ocr" "$helper/Resources/app/readers/grid/xlsx.js"; do
+  [[ -s "$file" ]] || { echo "Missing $file. Run ./setup build." >&2; exit 1; }
+done
+codesign --verify --deep "$app"
+(cd "$helper/Resources/app" && "$helper/MacOS/node" -e '
+  const parser = require("acorn").Parser.extend(require("acorn-jsx")())
+  parser.parse("const app = <main/>", {ecmaVersion: "latest"})
+  require("./design-source")
+  require("./carbon")
+')
+echo "Verified app signature, preview parser and reader assets."
+env -i HOME="$tmp" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="$tmp/" \
+  "$app/Contents/MacOS/Frisco" --headless --quit-after 20 >"$tmp/launch" 2>&1 || { cat "$tmp/launch"; exit 1; }
+if grep -E 'SCRIPT ERROR|^ERROR:' "$tmp/launch"; then exit 1; fi
+echo "Opened the workspace headlessly."
+if [[ -e "$support/Detectors/Pupil.mlmodelc" ]]; then
+  echo "Local pupil model present."
+else
+  echo "Using built-in contrast detection. Run ./setup pupil for Core ML."
+fi
+if [[ -e "$support/Geometry/2/ready" ]]; then
+  "$support/Geometry/2/env/bin/python" -I -B -c 'import torch, cv2, transformers, trimesh; assert torch.backends.mps.is_available()'
+  echo "Geometry runtime ready."
+else
+  echo "Run ./setup scans to enable object scans."
+fi
