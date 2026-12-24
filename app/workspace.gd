@@ -61,14 +61,13 @@ func _ready():
 	appearance.mode_changed.connect(func():
 		grip.queue_redraw()
 		update_draft())
+	mouse_gaze_default = "--mouse-gaze" in OS.get_cmdline_user_args()
 	seed_chats()
 	build_view()
 	get_window().files_dropped.connect(add_files)
 	resized.connect(layout)
 	select_chat(chats.front())
 	add_child(highlights)
-	# Mouse simulation is opt-in. Never substitute a pointer for missing glasses.
-	mouse_gaze_default = "--mouse-gaze" in OS.get_cmdline_user_args()
 	if mouse_gaze_default: start_gaze(true)
 
 func update_scale():
@@ -506,7 +505,7 @@ func start_gaze(use_mouse: bool):
 	highlights.refresh()
 	if use_mouse:
 		gaze_text.text = "Mouse gaze"
-		gaze.tooltip_text = "Stop mouse gaze"
+		gaze.tooltip_text = "Pause mouse gaze. ⇧⌥ click to hold a target until you send."
 	gaze_view.calibrated.connect(func():
 		gaze_text.text = "Stop tracking"
 		gaze.tooltip_text = "Stop glasses tracking\n⌥⌘G recenters. ⇧⌥⌘G restores calibration.")

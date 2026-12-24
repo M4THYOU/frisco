@@ -643,7 +643,7 @@ func update_gaze():
 		clear_mark()
 		return
 	var now := Time.get_ticks_msec()
-	if ui.motion_layer.fade or transitioning() or not page.texture or page.texture.get_size() != page.size*dpr or not g.has_live_dot() or now-g.last_eyes > Focus.STALE_MS or ui.shade or ui.dock.covers(g.dot_position()) or banner.visible or not page.get_global_rect().has_point(g.dot_position()):
+	if ui.motion_layer.fade or transitioning() or not page.texture or page.texture.get_size() != page.size*dpr or not g.has_live_dot() or now-g.last_eyes > Focus.STALE_MS or ui.shade or ui.dock.blocks_gaze(g) or banner.visible or not page.get_global_rect().has_point(g.dot_position()):
 		clear_mark()
 		return
 	if now-query_time > Focus.STALE_MS: clear_mark()

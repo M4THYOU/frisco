@@ -10,13 +10,31 @@ Frisco is a Mac workspace for building things with your eyes and voice. Three sm
 
 **[Build the glasses](hardware/README.md)** · **[What leaves your Mac](PRIVACY.md)** · **[Setup and troubleshooting](SETUP.md)**
 
-Have a coding agent? Open this checkout and give it one instruction.
+### Try it with your mouse
+
+On an Apple silicon Mac with full Xcode, run
+
+```sh
+./run --mouse
+```
+
+The first run builds Frisco. You can skip the glasses, calibration and model downloads. The pointer becomes your gaze. Hover over a target without clicking, press **T**, type “What does this mean?” and hit **Return** with the pointer still there. To keep a target while you move, **⇧⌥ click** it. The hold clears when you send or press Esc. For voice, hold your pointer on the target while using **⌘⇧D**. Add your [provider keys](SETUP.md#connect-the-agent) in Settings first.
+
+Want to try the 3D demo too? Quit Frisco and run `./run --mouse "/path/to/drone.jpg"`. This installs local scanning if needed. Use a clear JPEG or PNG of one object against a plain background. Ask Frisco to scan it, then follow the demo below using your pointer for each target.
+
+### Have a coding agent?
+
+Open this checkout and give it one instruction.
+
+> Help me try Frisco without glasses. Read AGENTS.md, launch mouse mode, and walk me through my first pointed edit.
+
+Or, for the complete hardware build
 
 > Help me build Frisco. Read AGENTS.md. Find the exact parts that ship to my region and price the whole build, including the print. Show me the assembly drawings one step at a time. Set up the Mac app and help me identify each camera.
 
 The agent can use the [print plate](hardware/binocular-frame.stl), [illustrations](hardware/guide/parts.png) and [hardware skill](.agents/skills/frisco-glasses/SKILL.md) directly. Any agent that can read Markdown can follow along.
 
-### Build the app
+### Build the app for glasses
 
 Use an Apple silicon Mac with Xcode installed, opened once and selected as the active developer directory. From the repo root run
 

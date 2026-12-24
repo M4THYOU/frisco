@@ -108,7 +108,7 @@ func visible_ids() -> Array:
 func focus_id() -> String:
 	if ui.camera_covers_canvas(): return ui.tabs.active
 	var gaze=ui.gaze_view
-	if ui.pages.find_page(ui.tabs.active) and gaze and gaze.stage=="tracking" and gaze.has_live_dot() and not ui.shade and not ui.dock.covers(gaze.dot_position()):
+	if ui.pages.find_page(ui.tabs.active) and gaze and gaze.stage=="tracking" and gaze.has_live_dot() and not ui.shade and not ui.dock.blocks_gaze(gaze):
 		var id: String=ui.pages.at(gaze.dot_position())
 		var page: Dictionary=ui.pages.find_page(id)
 		if ui.pages.web(page) and ui.readers.has(id):
@@ -116,7 +116,7 @@ func focus_id() -> String:
 			var member:=key.get_slice("::",0)
 			if member in page.ids: return member
 		return id
-	if split and gaze and gaze.stage=="tracking" and gaze.has_live_dot() and not ui.shade and not ui.dock.covers(gaze.dot_position()):
+	if split and gaze and gaze.stage=="tracking" and gaze.has_live_dot() and not ui.shade and not ui.dock.blocks_gaze(gaze):
 		var point: Vector2 = gaze.dot_position()
 		if point.y>=52: return split[0 if point.x<ui.size.x*ratio else 1]
 	return ui.tabs.active
@@ -229,7 +229,10 @@ func identify(item: Dictionary,id: String):
 		if item.controls:
 			item.operations.append("set")
 			if item.controls.any(func(c):return c.has("min") and c.min<c.max): item.operations.append_array(["play","pause"])
-		if item.result: item.operations.append("query")
+		if item.result:
+			item.operations.append("query")
+			if results.get(item.result,{}).get("spec",{}).get("measure")=="sum":
+				item.operations.append("compare_totals")
 		if item.has("camera"): item.operations.append("camera")
 		if playing.has(id): item.playing=playing[id].key
 		item.edits=past.filter(func(edit):return edit.after.has(id)).slice(-8).map(func(edit):return edit.author)

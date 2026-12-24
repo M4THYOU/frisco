@@ -124,7 +124,11 @@ func build_view():
 	options.accessibility_name = options.tooltip_text
 	var args := PackedStringArray() if ProjectStore.switching else OS.get_cmdline_user_args()
 	ProjectStore.switching = false
-	if "--calibrate-glasses" in args:
+	if mouse_gaze_default:
+		looks.astra=false
+		var index := args.find("--scene-photo")
+		if index>=0 and index+1<args.size(): looks.load_photo.call_deferred(args[index+1])
+	elif "--calibrate-glasses" in args:
 		start_gaze.call_deferred(false)
 	if project.restored: show_selected.call_deferred()
 	if project.enabled: project.resume.call_deferred()
@@ -139,6 +143,7 @@ func camera_covers_canvas() -> bool:
 	return camera_feeds!=null or looks.showing_preview()
 
 func set_camera_feeds(show_feeds: bool):
+	if mouse_gaze_default and show_feeds: return
 	if show_feeds and looks.showing_preview(): looks.hide_preview()
 	close_dialog()
 	camera_revision += 1
@@ -170,6 +175,7 @@ func start_gaze(use_mouse: bool):
 	super.start_gaze(use_mouse)
 
 func toggle_gaze():
+	if mouse_gaze_default: close_dialog()
 	if camera_feeds: set_camera_feeds(false)
 	super.toggle_gaze()
 
@@ -206,13 +212,17 @@ func open_options():
 	else:
 		studio.surface(tabs.active).add_actions(menu)
 	panel(menu,LINE).custom_minimum_size.y = 1
-	var recording: bool = gaze_view != null and gaze_view.demo_active
-	var demo_button := row(menu,"Stop demo recording" if recording else "Start demo recording","Eye",toggle_demo_recording)
-	demo_button.tooltip_text = "Both eyes, outward camera and gaze · Movies/Frisco"
-	demo_button.disabled = gaze_view != null and (gaze_view.demo_marker != "" or gaze_view.stage != "tracking")
-	row(menu,"Hide camera feeds" if camera_feeds else "Show camera feeds","Eye",set_camera_feeds.bind(not camera_feeds))
-	row(menu,"Disable 10 s camera history" if looks.history_enabled else "Enable 10 s camera history","History",looks.toggle_history)
-	row(menu,"3D scans…","Eye",looks.settings,false,13,"Astra" if looks.astra else "Local")
+	if mouse_gaze_default:
+		row(menu,"Pause mouse gaze" if gaze_view else "Resume mouse gaze","Eye",toggle_gaze)
+		row(menu,"Scan photo…","FileText",looks.settings)
+	else:
+		var recording: bool = gaze_view != null and gaze_view.demo_active
+		var demo_button := row(menu,"Stop demo recording" if recording else "Start demo recording","Eye",toggle_demo_recording)
+		demo_button.tooltip_text = "Both eyes, outward camera and gaze · Movies/Frisco"
+		demo_button.disabled = gaze_view != null and (gaze_view.demo_marker != "" or gaze_view.stage != "tracking")
+		row(menu,"Hide camera feeds" if camera_feeds else "Show camera feeds","Eye",set_camera_feeds.bind(not camera_feeds))
+		row(menu,"Disable 10 s camera history" if looks.history_enabled else "Enable 10 s camera history","History",looks.toggle_history)
+		row(menu,"3D scans…","Eye",looks.settings,false,13,"Astra" if looks.astra else "Local")
 	row(menu,"Library","BookOpen",open_library)
 	row(menu,"Export chat as Markdown","Share",export_chat)
 	if project.enabled: row(menu,"Project settings…","Folder",project_menu.settings)
@@ -426,6 +436,7 @@ func resize_panes(event):
 		layout()
 
 func select_tab(id: String, carry_source := false):
+	if gaze_view and gaze_view.get("pinned"): gaze_view.unpin()
 	if shade: close_dialog()
 	reveal_tab(id,carry_source)
 

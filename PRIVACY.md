@@ -2,6 +2,8 @@
 
 **Your eye feeds and numeric gaze coordinates stay on the Mac during tracking.** When you speak, Frisco can identify what you were looking at. The name, content and context of that target can be shared with a model. A file name, a selected paragraph or a table heading can itself be sensitive.
 
+**Mouse mode.** `./run --mouse` leaves the cameras off, including background history. The pointer selects the same kinds of targets as gaze. A photo selected for a mouse-mode scan is processed by the local worker even if Astra is enabled for glasses. The selected image is held in memory for this project until cleared or replaced. The resulting model can persist. The command-line photo path may be visible in shell history. Use **… → Scan photo** to avoid that. Attaching an image to chat is different and can send the image to the provider.
+
 ## By action
 
 | Action | Destination | What can be sent |

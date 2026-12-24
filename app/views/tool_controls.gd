@@ -133,7 +133,7 @@ func send(key: String,value):
 func _process(_dt):
 	if not visible: return
 	var gaze=ui.gaze_view
-	if not gaze or not gaze.has_live_dot() or ui.shade or ui.dock.covers(gaze.dot_position()) or not get_global_rect().has_point(gaze.dot_position()): return
+	if not gaze or not gaze.has_live_dot() or ui.shade or ui.dock.blocks_gaze(gaze) or not get_global_rect().has_point(gaze.dot_position()): return
 	for key in widgets:
 		var entry=widgets[key]
 		if entry.group.get_global_rect().has_point(gaze.dot_position()):

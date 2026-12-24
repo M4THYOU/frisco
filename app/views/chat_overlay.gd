@@ -354,5 +354,9 @@ func arrange():
 	ui.place(ui.editor,14,8+files,w-62,input_h-14)
 	ui.place(ui.send,w-39,ch-36,32,32)
 
+# Opening chat can cover a target that was explicitly held on the Canvas.
+func blocks_gaze(gaze) -> bool:
+	return not gaze.get("pinned") and covers(gaze.dot_position())
+
 func covers(p: Vector2) -> bool:
 	return visible and get_global_rect().has_point(p)

@@ -43,7 +43,42 @@ var worker := -1
 var job: DirAccess
 var pipes := {}
 
+# A mouse session never opens a camera or uses a saved cloud scan preference.
+# Keep the chosen photo in memory, separate from chat attachments.
+var photo := PackedByteArray()
+
+func load_photo(path: String):
+	var image := Image.load_from_file(path)
+	if not image or image.is_empty():
+		ui.note(ui.dialog("Scan photo"),"Choose a readable JPEG or PNG photo.")
+		return
+	var scale := minf(640.0/image.get_width(),480.0/image.get_height())
+	image.resize(maxi(1,roundi(image.get_width()*scale)),maxi(1,roundi(image.get_height()*scale)),Image.INTERPOLATE_LANCZOS)
+	image.convert(Image.FORMAT_RGB8)
+	var frame := Image.create(640,480,false,Image.FORMAT_RGB8)
+	frame.fill(Color.DIM_GRAY)
+	frame.blit_rect(image,Rect2i(Vector2i.ZERO,image.get_size()),(frame.get_size()-image.get_size())/2)
+	photo=frame.save_jpg_to_buffer(0.94)
+	ui.camera_revision+=1
+
+func choose_photo():
+	ui.close_dialog()
+	DisplayServer.file_dialog_show("Scan photo","","",false,DisplayServer.FILE_DIALOG_MODE_OPEN_FILE,
+		["*.jpg,*.jpeg,*.png;Photos"],func(ok,paths,_filter):
+			if ok and not paths.is_empty(): load_photo(paths[0]))
+
 func settings():
+	if ui.mouse_gaze_default:
+		var menu=ui.dialog("Scan photo")
+		ui.note(menu,"Mouse gaze uses no cameras. Choose a photo, then ask Frisco to scan the object. The photo stays local and clears when you change projects or quit.")
+		if not FileAccess.file_exists(runtime.path_join("ready")): ui.note(menu,"Run ./setup scans to install local 3D scanning.")
+		ui.row(menu,"Choose photo…" if photo.is_empty() else "Replace photo…","FileText",choose_photo)
+		if not photo.is_empty():
+			ui.row(menu,"Clear photo","",func():
+				photo=PackedByteArray()
+				ui.camera_revision+=1
+				ui.close_dialog())
+		return
 	var items = ui.dialog("3D scans")
 	var status: String=ui.key_status("OpenAI")
 	ui.row(items,"OpenAI API key","",ui.key_editor.bind("OpenAI",settings),false,14,status)
@@ -117,6 +152,7 @@ func _exit_tree():
 	spoken = []
 
 func _process(_delta):
+	if ui.mouse_gaze_default: return
 	if until_ms and (Time.get_ticks_msec()>=until_ms or not get_window().has_focus()): stop_tail()
 	if spoken and Time.get_ticks_msec()>expires:
 		spoken=[]
@@ -212,6 +248,7 @@ static func named_subject(prompt: String, proposed: String) -> String:
 	return phrase if " "+phrase+" " in instruction else ""
 
 func pin(session, follow:=false):
+	if ui.mouse_gaze_default: return
 	session.scene_look=recent()
 	if session.scene_look:
 		var end: Dictionary=session.scene_look.back().duplicate()
@@ -229,6 +266,8 @@ func submitted(session):
 	expires=Time.get_ticks_msec()+12000
 
 func at_send(question: Dictionary) -> Array:
+	if ui.mouse_gaze_default:
+		return [] if photo.is_empty() or question.get("files") else [{"time":0.0,"jpeg":photo}]
 	var selection:=spoken if spoken_text and Time.get_ticks_msec()<=expires and question.body==spoken_text else recent()
 	if question.get("files") or not is_same(selection,spoken): discard(spoken)
 	spoken=[]
@@ -437,6 +476,9 @@ func capture(run) -> String:
 	return "" if run.look else "I didn’t get a view from the glasses. Check the scene camera and try again."
 
 func scan(run, hint: String) -> String:
+	if ui.mouse_gaze_default:
+		if not FileAccess.file_exists(runtime.path_join("ready")): return "Run ./setup scans to install local 3D scanning."
+		if not run.look: return "Choose a photo in … → Scan photo, then ask again. Mouse gaze uses no cameras."
 	if request_id or guide: return "A 3D model is already in progress. Wait for it or stop that request."
 	if not run.scan_photos and ui.gaze_view and ui.gaze_view.stage!="tracking": return "Finish camera setup first."
 	var previous:=""

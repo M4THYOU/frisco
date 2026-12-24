@@ -45,7 +45,7 @@ func previous_target() -> Dictionary:
 	if not ui.motion_layer.visible and not (ui.preview and ui.preview.transitioning()): return {}
 	if last_stable.origin!=ui.tabs.active or last_stable.surface!=source.get_instance_id() \
 			or last_stable.epoch!=source.epoch or last_stable.tracker!=tracker(): return {}
-	if Time.get_ticks_msec()-last_stable.at>550 or ui.dock.covers(g.dot_position()) \
+	if Time.get_ticks_msec()-last_stable.at>550 or ui.dock.blocks_gaze(g) \
 			or last_stable.spot.distance_to(g.dot_position())>42: return {}
 	return last_stable.candidate
 

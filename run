@@ -1,0 +1,33 @@
+#!/bin/bash
+# A single Frisco process owns the workspace and camera assignments.
+set -euo pipefail
+args=()
+mode=all
+photo=""
+case "${1:-}" in
+  --mouse)
+    mode=build
+    args=(--mouse-gaze)
+    if [[ $# == 2 ]]; then
+      [[ -f "$2" && -r "$2" ]] || { echo "Choose a readable JPEG or PNG file." >&2; exit 2; }
+      photo="$2"
+      [[ "$photo" == /* ]] || photo="$PWD/$photo"
+      args+=(--scene-photo "$photo")
+    elif [[ $# != 1 ]]; then echo 'Usage: ./run --mouse [photo]' >&2; exit 2; fi ;;
+  "") ;;
+  -h|--help) echo 'Usage: ./run [--mouse [photo]]'; exit 0 ;;
+  *) echo 'Usage: ./run [--mouse [photo]]' >&2; exit 2 ;;
+esac
+cd "$(dirname "$0")"
+if pgrep -x Frisco >/dev/null; then
+  echo 'Quit Frisco with ⌘Q first so it can restart with the requested input mode.' >&2
+  exit 1
+fi
+app="$PWD/app/build/Frisco.app"
+if [[ ! -x "$app/Contents/MacOS/Frisco" ]]; then ./setup "$mode"; fi
+if [[ -n "$photo" && ! -f "$HOME/Library/Application Support/Frisco/Geometry/2/ready" ]]; then ./setup scans; fi
+if [[ "$mode" == build ]]; then
+  open "$app" --args -- "${args[@]}"
+else
+  open "$app"
+fi

@@ -20,10 +20,14 @@ codesign --verify --deep "$app"
   require("./carbon")
 ')
 echo "Verified app signature, preview parser and reader assets."
-env -i HOME="$tmp" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="$tmp/" \
-  "$app/Contents/MacOS/Frisco" --headless --quit-after 20 >"$tmp/launch" 2>&1 || { cat "$tmp/launch"; exit 1; }
-if grep -E 'SCRIPT ERROR|^ERROR:' "$tmp/launch"; then exit 1; fi
-echo "Opened the workspace headlessly."
+check_launch() {
+  env -i HOME="$tmp" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="$tmp/" \
+    "$app/Contents/MacOS/Frisco" --headless --quit-after 20 "$@" >"$tmp/launch" 2>&1 || { cat "$tmp/launch"; exit 1; }
+  if grep -E 'SCRIPT ERROR|^ERROR:' "$tmp/launch"; then exit 1; fi
+}
+check_launch
+check_launch -- --mouse-gaze
+echo "Opened the workspace headlessly in standard and mouse modes."
 if [[ -e "$support/Detectors/Pupil.mlmodelc" ]]; then
   echo "Local pupil model present."
 else

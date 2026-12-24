@@ -28,6 +28,16 @@ open app/build/Frisco.app
 
 Allow camera and microphone access when you use those features. Follow the [hardware guide](hardware/README.md) to assign the cameras before calibration. Enter your own provider keys in Settings. Use a model available on your account. Review [what gets sent](PRIVACY.md) first.
 
+## Run without glasses
+
+```sh
+./run --mouse
+```
+
+The launcher runs `./setup build` on first use. It skips the pupil and geometry packs. The existing mouse pointer provides a passive target on the Canvas. An ordinary click still activates buttons. **Shift + Option + click** holds the target without activating it until you send, click elsewhere or press Esc. This works even when chat opens over the target. Use **T** to open chat without moving the pointer, **Return** to submit and **Esc** to close chat. The eye button pauses or resumes targeting. Quit with **⌘Q** and run `./run` to switch back to glasses. Run `./setup` first if you still need the two model packs.
+
+To try a local reconstruction, run `./run --mouse "/path/to/photo.jpg"` with Frisco closed. The launcher installs the geometry pack on demand. With the pack installed you can also select **… → Scan photo** and choose a JPEG or PNG. Keep the entire object in frame. Say or type “Scan this and make a 3D model.” Clear or replace the photo from the same menu. Local photo scanning uses one view. It cannot recover hidden details from a single image.
+
 ## Connect the agent
 
 Open **… → Settings → Provider keys** and add a key for your preferred chat provider. Press **⌘⇧M** to select a model. If you're setting up Frisco with a coding agent, enter keys yourself. The offline check makes no provider requests.

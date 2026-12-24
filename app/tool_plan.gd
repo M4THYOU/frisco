@@ -124,16 +124,23 @@ func stage(ops) -> String:
 		var id := ref(op.get("target",""))
 		if op.has("target") and not known(id): return "That tab changed or closed."
 		match op.op:
+			"compare_totals":
+				if ops.size()!=1: return "Compare two saved totals in a separate request."
+				var saved:=result(ref(op.get("from","")))
+				local_reply=compare_totals(saved,op.get("group"),op.get("against"))
+				if not local_reply: return "Choose two different groups from a saved sum with numeric values."
+				if known(saved.source): relevant(saved.source)
 			"answer":
 				# A saved answer is usable even after its reader closes or
 				# the file on disk changes. Do not silently query a new file.
 				var saved:=result(ref(op.get("from","")))
 				if not saved.get("answer"): return "Choose a saved calculation to read."
-				local_reply=saved.answer
+				var response: String=saved.answer
 				if op.has("group"):
 					var matches: Array=saved.data.groups.filter(func(group):return group.id==op.group)
 					if not matches: return "That item is absent from this result."
-					local_reply=matches[0].label+" · "+matches[0].display
+					response=matches[0].label+" · "+matches[0].display
+				append_reply(response)
 				if known(saved.source): relevant(saved.source)
 			"query","explain":
 				error = await calculate(op,id)
@@ -246,6 +253,51 @@ func stage(ops) -> String:
 		relevant(id)
 	return validate()
 
+func append_reply(text: String):
+	if local_reply: local_reply+="\n\n"
+	local_reply+=text
+
+# Compare the numeric rows behind the displayed sums, keeping group labels and
+# values inside the same local reply boundary as a saved answer.
+static func compare_totals(saved: Dictionary, group, against) -> String:
+	if saved.get("spec",{}).get("measure")!="sum" or not group is String: return ""
+	var rows: Array=saved.data.groups
+	var selected: Dictionary={}
+	var peer: Dictionary={}
+	for row in rows:
+		if not row.get("valid",0) or row.get("value")==null: continue
+		if row.id==group:
+			selected=row
+		elif row.id==against or (against==null and (peer.is_empty() or row.value>peer.value)):
+			peer=row
+	if selected.is_empty() or peer.is_empty(): return ""
+	var a:=int(selected.valid)
+	var b:=int(peer.valid)
+	var x:=float(selected.value)/a
+	var y:=float(peer.value)/b
+	var unit:="row"
+	# Use an identifier column as a label only for complete numeric groups.
+	if a==selected.count and b==peer.count:
+		var ids: Array=saved.get("columns",[]).map(func(col):return str(col.name).to_lower().replace("_"," ")).filter(func(key):return key.ends_with(" id"))
+		if ids.size()==1 and ids[0].get_slice_count(" ")==2:
+			unit=ids[0].get_slice(" ",0)
+	var lead: String="%s vs %s" % [selected.label,peer.label]
+	if minf(x,y)>0 and a!=b and not is_equal_approx(x,y):
+		# Split the interaction evenly between volume and value.
+		var volume:=absf((a-b)*(x+y))
+		var rate:=absf((x-y)*(a+b))
+		if (a>b)==(x>y):
+			lead+=" — both factors favor "+str(selected.label if a>b else peer.label)+"."
+			if not is_equal_approx(volume,rate):
+				lead+=" The larger factor is "+(unit+" count." if volume>rate else "average per "+unit+".")
+		else:
+			lead+=" — the two factors pull in opposite directions."
+	var counts:="%s count was %d vs %d (%+d)." % [unit.capitalize(),a,b,a-b]
+	var means:="Average per %s was %.2f vs %.2f (%+.2f)." % [unit,x,y,x-y]
+	var total:="Totals were %s vs %s." % [selected.display,peer.display]
+	if a!=selected.count or b!=peer.count: total+=" Only rows with numeric values are included."
+	return "\n".join([lead,counts,means,total])
+
 func records(op: Dictionary) -> String:
 	var r := result(ref(op.get("from","")))
 	if not r or not known(r.source): return "Open the original spreadsheet to see the records."
@@ -289,7 +341,7 @@ func calculate(op: Dictionary, target: String, propagate:=true) -> String:
 	var output: Dictionary=await ui.analysis.ask(id,fields,run,expected)
 	if output.has("error"): return output.error
 	if not output.has("data"): return "The sheet did not return a result."
-	local_reply=output.reply
+	if propagate: append_reply(output.reply)
 	relevant(id)
 	if op.op=="explain": return ""
 	var key: String=desk.fresh("result")

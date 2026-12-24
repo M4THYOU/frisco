@@ -7,6 +7,8 @@ const Focus = preload("res://gaze_focus.gd")
 var native_session: RefCounted
 var mouse_mode := false
 var mouse_inside := true
+var pinned := false
+var pin_pressed := false
 var stage := "setup"
 var last_eyes := -10000
 var location := Vector2.ZERO
@@ -129,7 +131,7 @@ func _process(_dt):
 	var window := get_window()
 	var now := Time.get_ticks_msec()
 	if mouse_mode:
-		sample_mouse(window.get_mouse_position(),mouse_inside and window.has_focus() and window.visible,now)
+		sample_mouse(location if pinned else window.get_mouse_position(),window.visible and (pinned or (mouse_inside and window.has_focus())),now)
 		return
 	if display != window.current_screen or board_size != Vector2i(size.round()):
 		fail("Display changed. Start calibration again on this display.")
@@ -203,7 +205,29 @@ func refresh_tracking(undo: bool):
 		stage = "refresh"
 		mouse_filter = MOUSE_FILTER_STOP
 
+func unpin():
+	if pinned:
+		pinned = false
+		last_eyes = -10000
+		queue_redraw()
+
 func _input(ev):
+	if mouse_mode:
+		# A modified click points without activating the target. This also
+		# works for agents that can click a window but cannot park the cursor.
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+			if ev.pressed:
+				unpin()
+				pin_pressed = ev.alt_pressed and ev.shift_pressed
+				if pin_pressed:
+					pinned = true
+					sample_mouse(ev.position,true,Time.get_ticks_msec())
+			if pin_pressed:
+				get_viewport().set_input_as_handled()
+				if not ev.pressed: pin_pressed = false
+		elif ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+			unpin()
+		return
 	if stage == "tracking" or not ev is InputEventKey: return
 	get_viewport().set_input_as_handled()
 	if not ev.pressed or ev.echo: return
@@ -252,6 +276,8 @@ func _draw():
 		var extent := Vector2.ONE * get_theme_constant("pointer_diameter", "Frisco")
 		draw_texture_rect(get_theme_icon("pointer_glow", "Frisco"), Rect2(dot_position()-extent/2, extent), false)
 
+	if pinned:
+		draw_arc(location,9,0,TAU,32,Color("b76736"),1.5,true)
 	if demo_active and demo_marker:
 		var font := ThemeDB.fallback_font
 		var center := size * 0.5

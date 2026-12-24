@@ -33,6 +33,7 @@ var tool_tip: Label
 var gesture:=""
 var translating:=""
 var drag_start:=Vector2.ZERO
+var drag_last:=Vector2.ZERO
 var anchor:=Vector3.ZERO
 var original_position:=Vector3.ZERO
 var drag_depth:=0.0
@@ -296,7 +297,7 @@ func _process(dt: float):
 		ui.studio.rotations[tab]=spin
 		pose()
 	var g=ui.gaze_view
-	if not g or g.stage!="tracking" or not g.has_live_dot() or ui.camera_covers_canvas() or ui.shade or ui.dock.covers(g.dot_position()) or not get_global_rect().has_point(g.dot_position()):
+	if not g or g.stage!="tracking" or not g.has_live_dot() or ui.camera_covers_canvas() or ui.shade or ui.dock.blocks_gaze(g) or not get_global_rect().has_point(g.dot_position()):
 		clear_mark()
 		return
 	if last_sample==g.last_eyes: return
@@ -320,6 +321,7 @@ func _gui_input(event):
 		if dragging:
 			moved=false
 			drag_start=event.position
+			drag_last=event.position
 			translating=pick(event.position) if not review_owner and event.alt_pressed and event.button_index==1 else ""
 			if translating:
 				var part: Node3D=objects[translating]
@@ -362,13 +364,16 @@ func _gui_input(event):
 						part.position=original_position+parent.global_basis.inverse()*(shift_at(event.position)-anchor)
 						redraw()
 				return
+			# Window-targeted events can carry a zero device delta.
+			var delta: Vector2=event.position-drag_last
+			drag_last=event.position
 			if panning:
 				var k: float=camera_state.distance/maxf(size.y,1)
-				var point: Vector3=Geometry.vec(camera_state.target)+(-camera.basis.x*event.relative.x+camera.basis.y*event.relative.y)*k
+				var point: Vector3=Geometry.vec(camera_state.target)+(-camera.basis.x*delta.x+camera.basis.y*delta.y)*k
 				camera_state.target=[point.x,point.y,point.z]
 			else:
-				camera_state.yaw-=event.relative.x*0.38
-				camera_state.pitch=clampf(camera_state.pitch+event.relative.y*0.38,-90,90)
+				camera_state.yaw-=delta.x*0.38
+				camera_state.pitch=clampf(camera_state.pitch+delta.y*0.38,-90,90)
 			pose()
 		else:
 			var id:=pick(event.position)

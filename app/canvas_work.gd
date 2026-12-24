@@ -73,6 +73,7 @@ func begin(question: Dictionary) -> Run:
 	chat.runs[run.id] = run
 	chat.messages.append_array([question,run.answer])
 	prepare(run)
+	if ui.get("gaze_view") and ui.gaze_view.get("pinned"): ui.gaze_view.unpin()
 	var origin: String=run.turn.origin
 	if ui.tabs.documents.has(origin) and ui.tabs.documents[origin].doc==ui.tabs.BLANK:
 		ui.tabs.engaged[origin]=true
@@ -287,6 +288,9 @@ func execute(run: Run):
 				await make_model(run,ui.looks.named_subject(run.question.body,request.get("subject","")))
 			return
 		if result.has("camera_feeds"):
+			if ui.mouse_gaze_default:
+				finish(run,"Mouse gaze uses no cameras. Choose a local image in … → Scan photo.")
+				return
 			var valid: bool = Turn.complete(result) and result.camera_feeds in ["show","hide"] and not result.changes and not result.edits
 			for key in result:
 				if key not in ["reply","user_tabs","reply_tabs","changes","edits","camera_feeds"] and result[key]: valid=false
@@ -519,6 +523,13 @@ func execute(run: Run):
 		if site and error:
 			finish(run,"The website edit completed. "+error)
 			return
+		if error==Turn.INVALID_NEW_DOCUMENT and run.attempt==1 and not run.turn.tool_plan and run.turn.origin_available(ui):
+			# Document validation failed before any commit. Let the provider
+			# repair the schema once without loosening the validator.
+			run.invalid_plan="Use a nonempty title and plain text sections. Each section needs a numeric index starting at 1, a heading string and a nonempty body string. Keep the list consecutive."
+			prepare(run)
+			ui.render_messages()
+			continue
 		if error and run.turn.replan and run.attempt<3 and run.turn.origin_available(ui):
 			prepare(run)
 			ui.render_messages()
